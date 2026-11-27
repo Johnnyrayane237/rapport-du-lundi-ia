@@ -1,0 +1,25 @@
+{
+  "entreprise": "Maison Lumen",
+  "activite": "distribution de luminaires aux professionnels et aux particuliers",
+  "mention_demo": "Entreprise et données fictives, créées pour la démonstration.",
+  "devise": "€",
+  "nb_semaines_historique": 8,
+  "seuils": {
+    "variation_notable_pct": 10,
+    "ecart_montant_tolere": 0.02
+  },
+  "colonnes_obligatoires": ["id_commande", "date", "client", "categorie", "quantite", "prix_unitaire_ht", "montant_ht"],
+  "regions": {
+    "Île-de-France": ["75", "77", "78", "91", "92", "93", "94", "95"],
+    "Nord": ["59", "62", "80"],
+    "Est": ["51", "54", "57", "67", "68"],
+    "Ouest": ["29", "35", "44", "49", "56"],
+    "Sud": ["06", "13", "31", "34", "83"]
+  },
+  "ia": {
+    "modele": "claude-opus-5-5",
+    "effort": "low",
+    "nb_lignes": 5,
+    "essais_max": 2
+  }
+}

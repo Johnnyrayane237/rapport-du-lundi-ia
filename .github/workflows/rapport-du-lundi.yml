@@ -1,0 +1,51 @@
+# Le rapport du lundi, lancé tout seul par GitHub chaque lundi matin.
+# Rien à installer sur un ordinateur : GitHub prête une machine, lance les tests,
+# produit le rapport, puis le garde en téléchargement (et l'envoie par e-mail si c'est réglé).
+
+name: Rapport du lundi
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"      # chaque lundi à 6 h (heure UTC, soit 7 h ou 8 h à Paris)
+  workflow_dispatch:          # bouton « Run workflow » pour le lancer à la main
+
+permissions:
+  contents: read              # le minimum : lire le code, rien d'autre
+
+jobs:
+  rapport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+
+      - name: Lancer les tests (si un test échoue, aucun rapport ne part)
+        run: pytest -q
+
+      - name: Produire le rapport
+        env:
+          # Les clés sont rangées dans Settings > Secrets and variables > Actions, jamais dans le code.
+          # Sans clé Claude, le commentaire est écrit par les règles ; sans accès SMTP, pas d'envoi.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SMTP_HOTE: ${{ secrets.SMTP_HOTE }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_UTILISATEUR: ${{ secrets.SMTP_UTILISATEUR }}
+          SMTP_MOT_DE_PASSE: ${{ secrets.SMTP_MOT_DE_PASSE }}
+          RAPPORT_DESTINATAIRES: ${{ secrets.RAPPORT_DESTINATAIRES }}
+        # --generer-demo : la démo recrée des ventes fictives. En vrai, on lirait l'export de la semaine.
+        run: python -m rapport_lundi --generer-demo
+
+      - name: Garder le rapport et les fichiers Power BI
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-du-lundi
+          path: sortie/
+          retention-days: 30
